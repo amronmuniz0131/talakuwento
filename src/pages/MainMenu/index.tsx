@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lock } from 'lucide-react';
+import { Lock, UserRound } from 'lucide-react';
+import { getMyProfile } from '@/services/profileService';
 
 import SunImg from '@/images/sun1.png';
 import RoadmapImg from './images/bg.jpg';
@@ -61,9 +62,41 @@ const pathDots = storyOptions.slice(0, -1).flatMap((story, i) => {
 });
 
 export default function MainMenu() {
-  const level = Number(localStorage.getItem("level") ?? 0);
+  const [level, setLevel] = useState<number>(() => {
+    // fallback while profile loads: at least the first story is playable
+    const saved = Number(localStorage.getItem("level"));
+    return Number.isFinite(saved) && saved > 0 ? saved : 0;
+  });
   const [selected, setSelected] = useState<StoryOption | null>(null);
   const navigate = useNavigate();
+
+  // compute unlock level from saved quiz scores: a story is unlocked if the
+  // previous story has a score of >= 50%; empty scores unlock the first story
+  useEffect(() => {
+    getMyProfile()
+      .then((profile) => {
+        const scored = new Set(
+          profile.quizScores
+            .filter((s) => s.percentage >= 50)
+            .map((s) => s.storyTitle.toLowerCase()),
+        );
+        let unlocked = 0;
+        for (let i = 0; i < storyOptions.length; i++) {
+          // Quiz saves storyTitle as the route segment, which equals story.id
+          if (scored.has(storyOptions[i].id)) {
+            unlocked = i + 1; // completed this one -> next story unlocks
+          } else {
+            break; // stories unlock in order; stop at first unscored story
+          }
+        }
+        const finalLevel = Math.min(unlocked, storyOptions.length - 1);
+        setLevel(finalLevel);
+        localStorage.setItem("level", String(finalLevel));
+      })
+      .catch(() => {
+        // not logged in / request failed: keep fallback (first story unlocked)
+      });
+  }, []);
 
   return (
     <div className="relative h-screen overflow-y-auto overflow-x-hidden bg-gradient-to-b from-sky-400 via-sky-200 to-emerald-100">
@@ -84,6 +117,16 @@ export default function MainMenu() {
         <p className="mt-2 text-xl font-semibold text-white/90 drop-shadow-md">
           Pumili ng kuwento na nais mong basahin
         </p>
+
+        {/* Profile button */}
+        <button
+          onClick={() => navigate('/profile')}
+          className="absolute top-6 right-6 z-30 flex items-center gap-2 bg-white/80 backdrop-blur-sm rounded-full px-5 py-3 shadow-md hover:scale-105 transition-transform"
+          title="Aking Profile"
+        >
+          <UserRound className="w-6 h-6 text-orange-500" strokeWidth={2.5} />
+          <span className="font-bold text-gray-700">Profile</span>
+        </button>
 
         {/* <div className="grid grid-cols-1 gap-12 mt-10"> */}
         {/* Dots leading to the next story */}

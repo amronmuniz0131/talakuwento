@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { saveQuizScore } from '@/services/authService';
 
 interface QuizData {
     question: string;
@@ -47,6 +48,7 @@ function Quiz({ quiz }: QuizProps) {
     const [selected, setSelected] = useState<number | null>(null);
     const [answered, setAnswered] = useState(false);
     const [showResult, setShowResult] = useState(false);
+    const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
     const score = useScore();
 
     // register this question once (idempotent, safe under StrictMode double-mount)
@@ -85,6 +87,26 @@ function Quiz({ quiz }: QuizProps) {
             : score.correct >= score.total / 2
                 ? 'Ang galing mo!'
                 : 'Nice try! Basahin muli ang kuwento.';
+
+    // derive story title from the route (e.g. /langgam -> "Langgam")
+    const storyTitle = window.location.pathname.split('/').filter(Boolean).pop() || 'Kuwento';
+
+    const handleFinish = async () => {
+        if (saveState === 'saving' || saveState === 'saved') return;
+        setSaveState('saving');
+        try {
+            await saveQuizScore(
+                storyTitle,
+                score.correct,
+                score.total,
+                Math.round((score.correct / score.total) * 100),
+            );
+            setSaveState('saved');
+        } catch (err) {
+            console.error('Failed to save quiz score:', err);
+            setSaveState('error');
+        }
+    };
 
     return (
         <div className="h-screen w-screen bg-blue-400 flex flex-col items-center justify-end pb-24 gap-8 px-16">
@@ -131,11 +153,18 @@ function Quiz({ quiz }: QuizProps) {
                             {score.correct}<span className="text-gray-400 text-4xl">/{score.total}</span>
                         </p>
                         <p className="text-lg font-semibold text-gray-600">{finalMessage}</p>
+                        {saveState === 'saved' && (
+                            <p className="text-sm font-semibold text-green-600">Nai-save na ang iskor!</p>
+                        )}
+                        {saveState === 'error' && (
+                            <p className="text-sm font-semibold text-red-600">Hindi nai-save ang iskor. Subukan muli.</p>
+                        )}
                         <button
-                            onClick={(e) => e.stopPropagation()}
-                            className="mt-2 bg-orange-500 hover:bg-orange-600 text-white font-bold px-8 py-3 rounded-xl shadow-md hover:scale-105 active:scale-95 transition-all"
+                            onClick={(e) => { e.stopPropagation(); handleFinish(); }}
+                            disabled={saveState === 'saving' || saveState === 'saved'}
+                            className={`mt-2 font-bold px-8 py-3 rounded-xl shadow-md hover:scale-105 active:scale-95 transition-all ${saveState === 'saved' ? 'bg-green-500 text-white' : 'bg-orange-500 hover:bg-orange-600 text-white'}`}
                         >
-                            Tapusin
+                            {saveState === 'saving' ? 'Nagse-save...' : saveState === 'saved' ? 'Tapos na!' : 'Tapusin'}
                         </button>
                     </div>
                 </div>

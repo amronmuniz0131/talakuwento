@@ -28,6 +28,7 @@ import Bulusan from './pages/Bulusan/index.tsx'
 import LamAng from './pages/Lam-ang/index.tsx'
 import Ibalon from './pages/Ibalon/index.tsx'
 import MainMenu from './pages/MainMenu/index.tsx'
+import ProfilePage from './pages/ProfilePage/index.tsx'
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -41,6 +42,11 @@ const App = () => (
           <Route path="/login" element={<LoginPage />} />
           <Route path="/stories" element={<Stories />} />
           <Route path="/menu" element={<MainMenu />} />
+          <Route path="/profile" element={
+            <ProtectedRoute>
+              <ProfilePage />
+            </ProtectedRoute>
+          } />
           <Route path="/homepage" element={
             <ProtectedRoute>
               <Homepage />
