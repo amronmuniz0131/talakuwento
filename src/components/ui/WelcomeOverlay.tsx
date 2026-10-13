@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, MapPin, Play, Star, Heart } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+
 
 interface WelcomeOverlayProps {
   onStart: () => void;
@@ -10,9 +12,10 @@ const floatingEmojis = ['✨', '🌟', '⭐', '💫', '☁️', '🌈', '🕊️
 
 export const WelcomeOverlay = ({ onStart }: WelcomeOverlayProps) => {
   const [isVisible, setIsVisible] = useState(true);
+const navigate = useNavigate();
 
   const handleStart = () => {
-    setIsVisible(false);
+    navigate('/menu')
     setTimeout(onStart, 600);
   };
 

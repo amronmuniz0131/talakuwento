@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { saveQuizScore } from '@/services/authService';
+import { useNavigate } from 'react-router-dom';
 
 interface QuizData {
     question: string;
@@ -90,21 +91,27 @@ function Quiz({ quiz }: QuizProps) {
 
     // derive story title from the route (e.g. /langgam -> "Langgam")
     const storyTitle = window.location.pathname.split('/').filter(Boolean).pop() || 'Kuwento';
+    const navigate = useNavigate();
 
     const handleFinish = async () => {
-        if (saveState === 'saving' || saveState === 'saved') return;
-        setSaveState('saving');
-        try {
-            await saveQuizScore(
-                storyTitle,
-                score.correct,
-                score.total,
-                Math.round((score.correct / score.total) * 100),
-            );
-            setSaveState('saved');
-        } catch (err) {
-            console.error('Failed to save quiz score:', err);
-            setSaveState('error');
+        if (saveState === 'saving') {
+            return
+        } else if (saveState === 'saved') {
+            navigate('/menu')
+        } else {
+            setSaveState('saving');
+            try {
+                await saveQuizScore(
+                    storyTitle,
+                    score.correct,
+                    score.total,
+                    Math.round((score.correct / score.total) * 100),
+                );
+                setSaveState('saved');
+            } catch (err) {
+                console.error('Failed to save quiz score:', err);
+                setSaveState('error');
+            }
         }
     };
 
@@ -161,7 +168,7 @@ function Quiz({ quiz }: QuizProps) {
                         )}
                         <button
                             onClick={(e) => { e.stopPropagation(); handleFinish(); }}
-                            disabled={saveState === 'saving' || saveState === 'saved'}
+                            disabled={saveState === 'saving'}
                             className={`mt-2 font-bold px-8 py-3 rounded-xl shadow-md hover:scale-105 active:scale-95 transition-all ${saveState === 'saved' ? 'bg-green-500 text-white' : 'bg-orange-500 hover:bg-orange-600 text-white'}`}
                         >
                             {saveState === 'saving' ? 'Nagse-save...' : saveState === 'saved' ? 'Tapos na!' : 'Tapusin'}
