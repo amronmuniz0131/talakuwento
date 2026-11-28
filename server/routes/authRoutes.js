@@ -1,19 +1,10 @@
-import express from 'express';
-import {
-  registerUser,
-  loginUser,
-  getProfile,
-  saveQuizScore,
-  getMyQuizScores,
-} from '../controllers/authController.js';
-import { protect } from '../middleware/authMiddleware.js';
+const router = require("express").Router();
+const controller = require("../controllers/authController");
+const protect = require("../middleware/authMiddleware");
+const asyncHandler = require("../utils/asyncHandler");
 
-const router = express.Router();
+router.post("/admin/login", asyncHandler(controller.adminLogin));
+router.post("/user/login", asyncHandler(controller.userLogin));
+router.get("/me", protect, asyncHandler(controller.me));
 
-router.post('/register', registerUser);
-router.post('/login', loginUser);
-router.get('/profile', protect, getProfile);
-router.post('/scores', protect, saveQuizScore);
-router.get('/scores/me', protect, getMyQuizScores);
-
-export default router;
+module.exports = router;
