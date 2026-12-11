@@ -5,10 +5,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Homepage from "./pages/Homepage";
 import LoginPage from "./pages/LoginPage";
-import { ProtectedRoute } from "./components/auth/ProtectedRoute";
+import { ProtectedRoute, AdminRoute } from "./components/auth/ProtectedRoute";
 import StoryPage from "./pages/Story";
-import AdminPage from "./pages/AdminPage";
-import QuizResultsPage from "./pages/QuizResultsPage";
+import AdminPage from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 import Pinya from "./pages/Pinya/index.tsx";
 import UnityPage from "./pages/UnityPage";
@@ -107,14 +106,9 @@ const App = () => (
               <Makiling />
           } />
           <Route path="/admin" element={
-            <ProtectedRoute>
+            <AdminRoute>
               <AdminPage />
-            </ProtectedRoute>
-          } />
-          <Route path="/admin/quiz-results" element={
-            <ProtectedRoute>
-              <QuizResultsPage />
-            </ProtectedRoute>
+            </AdminRoute>
           } />
           <Route path="/story/:storyId" element={<StoryPage />} />
           <Route path="/unity" element={<UnityPage />} />

@@ -15,3 +15,19 @@ export const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
   // Otherwise, render the protected component
   return <>{children}</>;
 };
+
+export const AdminRoute = ({ children }: ProtectedRouteProps) => {
+  const token = localStorage.getItem('token');
+  if (!token) return <Navigate to="/login" replace />;
+
+  try {
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+    const role = user?.role;
+    if (role === 'admin' || role === 'super_admin') {
+      return <>{children}</>;
+    }
+  } catch {
+    // fall through to login
+  }
+  return <Navigate to="/login" replace />;
+};

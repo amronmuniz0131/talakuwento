@@ -48,7 +48,7 @@ export const QuizModal = ({ story, onClose }: QuizModalProps) => {
             try {
                 const token = localStorage.getItem('token');
                 if (token) {
-                    await saveQuizScore(story.title, correct, quiz.questions.length, finalPercentage);
+                    await saveQuizScore(story.title, correct, quiz.questions.length);
                 }
             } catch (error) {
                 console.error("Failed to save quiz score:", error);

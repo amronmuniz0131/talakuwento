@@ -1,27 +1,34 @@
 import axios from 'axios';
 
 // Use environment variable for API URL or default to localhost
-const API_URL = '/api/auth';
+const API_URL = '/api';
+
+const extractError = (error: unknown): string => {
+  if (axios.isAxiosError(error)) {
+    return error.response?.data?.message || 'Request failed';
+  }
+  return 'Request failed';
+};
 
 export const login = async (email: string, password: string) => {
   try {
-    const response = await axios.post(`${API_URL}/login`, { email, password });
+    const response = await axios.post(`${API_URL}/auth/admin/login`, { email, password });
     return response.data;
-  } catch (error: any) {
-    throw error.response?.data?.message || 'Login failed';
+  } catch (error) {
+    throw extractError(error);
   }
 };
 
-export const register = async (username: string, email: string, password: string, role: string = 'user') => {
+export const userLogin = async (userId: string, password: string) => {
   try {
-    const response = await axios.post(`${API_URL}/register`, { username, email, password, role });
+    const response = await axios.post(`${API_URL}/auth/user/login`, { userId, password });
     return response.data;
-  } catch (error: any) {
-    throw error.response?.data?.message || 'Registration failed';
+  } catch (error) {
+    throw extractError(error);
   }
 };
 
-export const saveQuizScore = async (storyTitle: string, score: number, totalQuestions: number, percentage: number) => {
+export const saveQuizScore = async (storyTitle: string, score: number, totalQuestions: number) => {
   try {
     const token = localStorage.getItem('token');
     const config = {
@@ -29,9 +36,9 @@ export const saveQuizScore = async (storyTitle: string, score: number, totalQues
         Authorization: `Bearer ${token}`
       }
     };
-    const response = await axios.post(`${API_URL}/scores`, { storyTitle, score, totalQuestions, percentage }, config);
+    const response = await axios.post(`${API_URL}/stories/results`, { storyTitle, score, totalQuestions }, config);
     return response.data;
-  } catch (error: any) {
-    throw error.response?.data?.message || 'Failed to save quiz score';
+  } catch (error) {
+    throw extractError(error);
   }
 };

@@ -105,7 +105,6 @@ function Quiz({ quiz }: QuizProps) {
                     storyTitle,
                     score.correct,
                     score.total,
-                    Math.round((score.correct / score.total) * 100),
                 );
                 setSaveState('saved');
             } catch (err) {

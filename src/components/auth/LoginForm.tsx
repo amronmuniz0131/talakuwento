@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { toast } from 'sonner';
-import { login, register } from '@/services/authService';
+import { login } from '@/services/authService';
 
 export const LoginForm = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -29,26 +29,23 @@ export const LoginForm = () => {
       let data;
       if (isLogin) {
         data = await login(email, password);
-        if (data.role === 'admin') {
-          toast.success("Admin account detected");
+        if (data.account.role === 'admin' || data.account.role === 'super_admin') {
+          toast.success("Teacher account detected");
         } else {
           toast.success("Welcome back to Talakuwento!");
         }
       } else {
-        // Automatically default to 'user' role, or change to admin if needed later
-        data = await register(username, email, password, 'user');
-        if (data.role === 'admin') {
-          toast.success("Admin account detected");
-        } else {
-          toast.success("User account created");
-        }
+        // Student self-registration is handled via access codes from the teacher.
+        toast.error("Students must register with an access code from their teacher.");
+        setIsLoading(false);
+        return;
       }
 
       localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data));
+      localStorage.setItem("user", JSON.stringify(data.account));
 
       // Redirect based on role
-      if (data.role === 'admin') {
+      if (data.account.role === 'admin' || data.account.role === 'super_admin') {
         navigate("/admin");
       } else {
         navigate("/roadmap");

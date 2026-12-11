@@ -74,10 +74,10 @@ function ProfilePage() {
             {/* user card */}
             <div className="bg-white/80 backdrop-blur-sm rounded-3xl shadow-lg p-8 flex items-center gap-6">
               <div className="h-24 w-24 rounded-full bg-orange-400 text-white flex items-center justify-center text-4xl font-extrabold shadow-md">
-                {profile.username?.[0]?.toUpperCase() ?? '?'}
+                {profile.fullName?.[0]?.toUpperCase() ?? '?'}
               </div>
               <div>
-                <h2 className="text-3xl font-extrabold text-gray-800">{profile.username}</h2>
+                <h2 className="text-3xl font-extrabold text-gray-800">{profile.fullName}</h2>
                 <p className="text-gray-500">{profile.email}</p>
                 <span className="inline-block mt-2 px-3 py-1 rounded-full bg-orange-100 text-orange-600 text-sm font-bold capitalize">
                   {profile.role}
@@ -165,8 +165,8 @@ function ProfilePage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {[...scores].reverse().map((s) => (
-                        <tr key={s._id} className="border-b border-gray-100 last:border-0">
+                      {[...scores].reverse().map((s, i) => (
+                        <tr key={`${s.storyTitle}-${s.attemptNumber}-${i}`} className="border-b border-gray-100 last:border-0">
                           <td className="py-3 pr-4 font-bold text-gray-700">{s.storyTitle}</td>
                           <td className="py-3 pr-4 text-gray-600 font-semibold">{s.score}/{s.totalQuestions}</td>
                           <td className="py-3 pr-4">
